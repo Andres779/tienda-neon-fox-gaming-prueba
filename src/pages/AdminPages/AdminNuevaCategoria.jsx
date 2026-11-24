@@ -13,8 +13,8 @@ const AdminNuevaCategoria = () => {
             <EncabezadoAdmin titulo="Nueva categoría" volverA="/admin/categorias" />
             <CategoriaForm
                 textoBoton="Crear categoría"
-                onSubmit={(datos) => {
-                    const r = guardarCategoria(datos);
+                onSubmit={async (datos) => {
+                    const r = await guardarCategoria(datos);
                     if (r.ok) navigate('/admin/categorias');
                     return r;
                 }}

@@ -36,8 +36,8 @@ const AdminEditarUsuario = () => {
                 }}
                 bloquearRol={esPropio}
                 textoBoton="Guardar cambios"
-                onSubmit={(datos) => {
-                    const r = guardarUsuario(datos, usuario.email);
+                onSubmit={async (datos) => {
+                    const r = await guardarUsuario(datos, usuario.email);
                     if (r.ok) navigate('/admin/usuarios');
                     return r;
                 }}

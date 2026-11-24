@@ -8,15 +8,17 @@ import '../../styles/pages/admin-productos.css';
 const AdminProductos = () => {
     const [productos, setProductos] = useState(getProductos);
     const [busqueda, setBusqueda] = useState('');
+    const [error, setError] = useState('');
 
     const filtrados = productos.filter((p) =>
         `${p.name} ${p.brand} ${p.categoria}`.toLowerCase().includes(busqueda.toLowerCase())
     );
 
-    const eliminar = (p) => {
+    const eliminar = async (p) => {
         if (!window.confirm(`¿Eliminar "${p.name}"? Esta acción no se puede deshacer.`)) return;
-        eliminarProducto(p.id);
-        setProductos(getProductos());
+        const resultado = await eliminarProducto(p.id);
+        setError(resultado.ok ? '' : resultado.error);
+        if (resultado.ok) setProductos(getProductos());
     };
 
     return (
@@ -32,6 +34,8 @@ const AdminProductos = () => {
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
             />
+
+            {error && <div className="alert alert-danger">{error}</div>}
 
             <div className="table-responsive bg-white rounded shadow-sm p-3">
                 <table className="table align-middle mb-0">

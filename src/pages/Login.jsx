@@ -1,12 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import '../styles/pages/login-register.css';
-
-// Usuarios base del sistema
-const USUARIOS_BASE = [
-  { email: 'admin@neonfox.com', password: 'admin123', role: 'Admin', nombre: 'Administrador' },
-  { email: 'cliente@neonfox.com', password: 'cliente123', role: 'Cliente', nombre: 'Cliente Demo' }
-];
+import { autenticar, establecerCredenciales, limpiarCredenciales } from '../services/api';
+import { cargarCatalogo, cargarDatosAdmin } from '../services/adminData';
 
 export function Login() {
   const navigate = useNavigate();
@@ -17,24 +13,6 @@ export function Login() {
   });
 
   const [errors, setErrors] = useState({});
-
-  // Inicializar usuarios base en localStorage al montar el componente
-  useEffect(() => {
-    try {
-      let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
-
-      USUARIOS_BASE.forEach((usuarioBase) => {
-        const existe = usuarios.some(
-          (u) => u.email && u.email.toLowerCase() === usuarioBase.email.toLowerCase()
-        );
-        if (!existe) usuarios.push(usuarioBase);
-      });
-
-      localStorage.setItem('usuarios', JSON.stringify(usuarios));
-    } catch (error) {
-      console.error('[Login] Error al inicializar usuarios base:', error);
-    }
-  }, []);
 
   const handleChange = (e) => {
     const { id, value } = e.target;
@@ -48,7 +26,7 @@ export function Login() {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const nuevosErrores = {};
 
@@ -72,27 +50,17 @@ export function Login() {
       return;
     }
 
-    // Proceso de Autenticación
     try {
-      const usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
-      const usuarioEncontrado = usuarios.find(
-        (u) => u.email && u.email.toLowerCase() === email.toLowerCase()
-      );
-
-      if (!usuarioEncontrado) {
-        setErrors({ email: 'El correo no está registrado.' });
-        return;
-      }
-
-      if (usuarioEncontrado.password !== password) {
-        setErrors({ password: 'Contraseña incorrecta.' });
-        return;
-      }
-
-      // Cuentas desactivadas desde el panel admin no pueden entrar
+      limpiarCredenciales();
+      const usuarioEncontrado = await autenticar(email, password);
       if (usuarioEncontrado.estado === 'Inactivo') {
         setErrors({ email: 'Esta cuenta está desactivada.' });
         return;
+      }
+
+      establecerCredenciales(email, password);
+      if (usuarioEncontrado.role === 'Admin') {
+        await Promise.all([cargarCatalogo(), cargarDatosAdmin()]);
       }
 
       // Guardar sesión activa
@@ -112,8 +80,9 @@ export function Login() {
         navigate('/', { replace: true });
       }
     } catch (error) {
+      limpiarCredenciales();
       console.error('[Login] Error durante el proceso de autenticación:', error);
-      alert('Ocurrió un error inesperado al iniciar sesión.');
+      setErrors({ email: error.message || 'No se pudo iniciar sesión. Revisa tus datos y que el backend esté activo.' });
     }
   };
 

@@ -13,11 +13,11 @@ const AdminUsuarios = () => {
         `${u.nombre || ''} ${u.apellido || ''} ${u.email || ''}`.toLowerCase().includes(busqueda.toLowerCase())
     );
 
-    const eliminar = (u) => {
+    const eliminar = async (u) => {
         if (!window.confirm(`¿Eliminar al usuario ${u.email}?`)) return;
-        const r = eliminarUsuario(u.email);
+        const r = await eliminarUsuario(u.email);
         setError(r.ok ? '' : r.error);
-        setUsuarios(getUsuarios());
+        if (r.ok) setUsuarios(getUsuarios());
     };
 
     return (

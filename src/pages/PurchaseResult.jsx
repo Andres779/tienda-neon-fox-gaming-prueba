@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Container } from 'react-bootstrap';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import Button from '../components/atoms/Button';
@@ -12,19 +12,37 @@ function PurchaseResult({ totalItemsCount = 0, alLimpiar }) {
   const location = useLocation();
   const pedido = location.state?.pedido;
   const compraExitosa = estado === 'exito';
+  const envioIniciado = useRef(false);
+  const [pedidoGuardado, setPedidoGuardado] = useState(null);
+  const [errorGuardado, setErrorGuardado] = useState('');
 
-  useEffect(() => {
-    if (pedido && compraExitosa) {
-      guardarOrden(pedido); // queda registrada en el admin y descuenta stock
+  const guardarCompra = useCallback(async () => {
+    if (!pedido || !compraExitosa) return;
+    setErrorGuardado('');
+    try {
+      const resultado = await guardarOrden(pedido);
+      if (!resultado.ok) throw new Error(resultado.error);
+      setPedidoGuardado(resultado.data);
       alLimpiar();
+    } catch (error) {
+      envioIniciado.current = false;
+      setErrorGuardado(error.message || 'No se pudo guardar el pedido.');
     }
   }, [pedido, compraExitosa, alLimpiar]);
+
+  useEffect(() => {
+    if (pedido && compraExitosa && !envioIniciado.current) {
+      envioIniciado.current = true;
+      guardarCompra();
+    }
+  }, [pedido, compraExitosa, guardarCompra]);
 
   if (!pedido || !['exito', 'fallido'].includes(estado)) {
     return <Navigate to="/carrito" replace />;
   }
 
-  const cliente = pedido.cliente;
+  const pedidoFinal = pedidoGuardado || pedido;
+  const cliente = pedidoFinal.cliente;
 
   return (
     <PlantillaBase totalItemsCount={totalItemsCount}>
@@ -38,8 +56,17 @@ function PurchaseResult({ totalItemsCount = 0, alLimpiar }) {
               <h1>{compraExitosa ? 'Se ha realizado la compra' : 'No se pudo realizar el pago'}</h1>
               <p>{compraExitosa ? 'Gracias por tu compra. Aquí está el resumen de tu pedido.' : 'No se realizó ningún cobro. Puedes revisar los datos e intentarlo nuevamente.'}</p>
             </div>
-            <div className="purchase-order-code">Orden <strong>#{pedido.codigo}</strong><small>{pedido.fecha}</small></div>
+            <div className="purchase-order-code">Orden <strong>#{pedidoFinal.codigo}</strong><small>{pedidoFinal.fecha}</small></div>
           </header>
+
+          {errorGuardado && (
+            <div className="alert alert-danger" role="alert">
+              El pago se simuló, pero el pedido no se guardó en la base de datos: {errorGuardado}
+              <button type="button" className="btn btn-sm btn-outline-danger ms-2" onClick={guardarCompra}>
+                Reintentar
+              </button>
+            </div>
+          )}
 
           <section className="checkout-section purchase-customer-section">
             <h2>Información del cliente</h2>
@@ -67,7 +94,7 @@ function PurchaseResult({ totalItemsCount = 0, alLimpiar }) {
             <table className="table align-middle mb-0">
               <thead><tr><th>Imagen</th><th>Nombre</th><th>Precio</th><th>Cantidad</th><th>Subtotal</th></tr></thead>
               <tbody>
-                {pedido.productos.map((item) => (
+                {pedidoFinal.productos.map((item) => (
                   <tr key={item.id}>
                     <td><Image src={item.image} alt={item.name} className="checkout-product-image" /></td>
                     <td>{item.name}</td>
@@ -82,7 +109,7 @@ function PurchaseResult({ totalItemsCount = 0, alLimpiar }) {
 
           <div className="purchase-paid-total">
             <span>{compraExitosa ? 'Total pagado' : 'Total de la compra'}</span>
-            <strong>${pedido.total.toLocaleString('es-CL')}</strong>
+            <strong>${pedidoFinal.total.toLocaleString('es-CL')}</strong>
           </div>
 
           <footer className="purchase-result-actions">

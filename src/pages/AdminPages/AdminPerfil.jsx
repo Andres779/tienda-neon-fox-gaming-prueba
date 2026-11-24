@@ -3,6 +3,7 @@ import PlantillaAdmin from '../../components/template/PlantillaAdmin';
 import EncabezadoAdmin from '../../components/admin/EncabezadoAdmin';
 import Campo from '../../components/admin/Campo';
 import { getSesion, getUsuario, guardarUsuario } from '../../services/adminData';
+import { autenticar, establecerCredenciales } from '../../services/api';
 
 const AdminPerfil = () => {
     const sesion = getSesion();
@@ -34,16 +35,20 @@ const AdminPerfil = () => {
         setOk(false);
     };
 
-    const guardar = (e) => {
+    const guardar = async (e) => {
         e.preventDefault();
         if (!form.nombre.trim()) return setError('El nombre es obligatorio.');
 
         if (form.passwordNueva) {
-            if (form.passwordActual !== usuario.password) return setError('La contraseña actual no es correcta.');
             if (form.passwordNueva.length < 8) return setError('La nueva contraseña debe tener al menos 8 caracteres.');
+            try {
+                await autenticar(usuario.email, form.passwordActual);
+            } catch {
+                return setError('La contraseña actual no es correcta.');
+            }
         }
 
-        const r = guardarUsuario(
+        const r = await guardarUsuario(
             {
                 ...usuario,
                 nombre: form.nombre.trim(),
@@ -54,6 +59,8 @@ const AdminPerfil = () => {
             usuario.email
         );
         if (!r.ok) return setError(r.error);
+
+        if (form.passwordNueva) establecerCredenciales(usuario.email, form.passwordNueva);
 
         // Actualiza el nombre que se muestra en la sesión
         localStorage.setItem('user', JSON.stringify({ ...sesion, nombre: form.nombre.trim() }));

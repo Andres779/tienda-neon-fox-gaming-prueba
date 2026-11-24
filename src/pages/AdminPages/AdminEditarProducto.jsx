@@ -25,9 +25,10 @@ const AdminEditarProducto = () => {
             <ProductoForm
                 inicial={producto}
                 textoBoton="Guardar cambios"
-                onSubmit={(datos) => {
-                    guardarProducto({ ...datos, id: producto.id });
-                    navigate('/admin/productos');
+                onSubmit={async (datos) => {
+                    const resultado = await guardarProducto({ ...datos, id: producto.id });
+                    if (resultado.ok) navigate('/admin/productos');
+                    return resultado;
                 }}
             />
         </PlantillaAdmin>

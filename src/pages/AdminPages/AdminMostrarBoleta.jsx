@@ -19,9 +19,9 @@ const AdminMostrarBoleta = () => {
 
     const c = orden.cliente || {};
 
-    const cambiarEstado = (e) => {
-        cambiarEstadoOrden(orden.codigo, e.target.value);
-        setOrden(getOrden(orden.codigo));
+    const cambiarEstado = async (e) => {
+        const resultado = await cambiarEstadoOrden(orden.codigo, e.target.value);
+        if (resultado.ok) setOrden(getOrden(orden.codigo));
     };
 
     return (

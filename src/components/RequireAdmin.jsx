@@ -1,4 +1,5 @@
 import { Navigate, Outlet } from 'react-router-dom';
+import { tieneCredenciales } from '../services/api';
 
 export default function RequireAdmin() {
   let user = null;
@@ -8,7 +9,7 @@ export default function RequireAdmin() {
     user = null;
   }
 
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user || !tieneCredenciales()) return <Navigate to="/login" replace />;
   if (user.role !== 'Admin') return <Navigate to="/" replace />;
 
   return <Outlet />;

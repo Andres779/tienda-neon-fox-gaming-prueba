@@ -13,9 +13,10 @@ const AdminNuevoProducto = () => {
             <EncabezadoAdmin titulo="Nuevo producto" subtitulo="Se agregará al catálogo de la tienda." volverA="/admin/productos" />
             <ProductoForm
                 textoBoton="Crear producto"
-                onSubmit={(datos) => {
-                    guardarProducto(datos);
-                    navigate('/admin/productos');
+                onSubmit={async (datos) => {
+                    const resultado = await guardarProducto(datos);
+                    if (resultado.ok) navigate('/admin/productos');
+                    return resultado;
                 }}
             />
         </PlantillaAdmin>

@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Home from './pages/Home';
 import Products from './pages/Products';
@@ -35,16 +35,23 @@ import AdminPerfil from './pages/AdminPages/AdminPerfil';
 import AdminBuscar from './pages/AdminPages/AdminBuscar';
 import AdminAyuda from './pages/AdminPages/AdminAyuda';
 import AdminConfiguracion from './pages/AdminPages/AdminConfiguracion';
-import { getProducto } from './services/adminData';
+import { cargarCatalogo, getProducto } from './services/adminData';
 
 function App() {
   const [itemsCarrito, setItemsCarrito] = useState([]);
+  const [, setCatalogoCargado] = useState(0);
 
-  const agregarAlCarrito = (producto) => {
+  useEffect(() => {
+    cargarCatalogo()
+      .then(() => setCatalogoCargado((version) => version + 1))
+      .catch((error) => console.error('[App] No se pudo cargar el catálogo desde la API:', error));
+  }, []);
+
+  const agregarAlCarrito = (producto, cantidad = 1) => {
     // No permite agregar más unidades de las que hay en stock
     const stock = getProducto(producto.id)?.stock ?? producto.stock ?? Infinity;
     const enCarrito = itemsCarrito.find((item) => item.id === producto.id)?.quantity ?? 0;
-    if (enCarrito >= stock) {
+    if (enCarrito + cantidad > stock) {
       window.alert('No hay más stock disponible de este producto.');
       return;
     }
@@ -54,11 +61,11 @@ function App() {
       if (existe) {
         return prev.map((item) =>
           item.id === producto.id
-            ? { ...item, quantity: item.quantity + 1 }
+            ? { ...item, quantity: item.quantity + cantidad }
             : item
         );
       }
-      return [...prev, { ...producto, quantity: 1 }];
+      return [...prev, { ...producto, quantity: cantidad }];
     });
   };
 

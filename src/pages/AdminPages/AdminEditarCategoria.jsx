@@ -25,8 +25,8 @@ const AdminEditarCategoria = () => {
             <CategoriaForm
                 inicial={categoria}
                 textoBoton="Guardar cambios"
-                onSubmit={(datos) => {
-                    const r = guardarCategoria({ ...datos, id: categoria.id });
+                onSubmit={async (datos) => {
+                    const r = await guardarCategoria({ ...datos, id: categoria.id });
                     if (r.ok) navigate('/admin/categorias');
                     return r;
                 }}

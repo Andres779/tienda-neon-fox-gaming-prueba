@@ -14,8 +14,8 @@ const AdminNuevoUsuario = () => {
             <UsuarioForm
                 esNuevo
                 textoBoton="Crear usuario"
-                onSubmit={(datos) => {
-                    const r = guardarUsuario(datos);
+                onSubmit={async (datos) => {
+                    const r = await guardarUsuario(datos);
                     if (r.ok) navigate('/admin/usuarios');
                     return r;
                 }}

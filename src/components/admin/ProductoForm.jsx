@@ -22,7 +22,7 @@ export default function ProductoForm({ inicial = {}, onSubmit, textoBoton = 'Gua
     setErrores((prev) => ({ ...prev, [name]: '' }));
   };
 
-  const enviar = (e) => {
+  const enviar = async (e) => {
     e.preventDefault();
     const er = {};
     if (!form.name.trim()) er.name = 'El nombre es obligatorio.';
@@ -39,13 +39,18 @@ export default function ProductoForm({ inicial = {}, onSubmit, textoBoton = 'Gua
       setErrores(er);
       return;
     }
-    onSubmit({
-      ...form,
-      name: form.name.trim(),
-      brand: form.brand.trim(),
-      description: form.description.trim(),
-      image: form.image.trim()
-    });
+    try {
+      const resultado = await onSubmit({
+        ...form,
+        name: form.name.trim(),
+        brand: form.brand.trim(),
+        description: form.description.trim(),
+        image: form.image.trim()
+      });
+      if (resultado && !resultado.ok) setErrores({ general: resultado.error });
+    } catch (error) {
+      setErrores({ general: error.message || 'No se pudo guardar el producto.' });
+    }
   };
 
   return (
@@ -134,6 +139,7 @@ export default function ProductoForm({ inicial = {}, onSubmit, textoBoton = 'Gua
         />
       </Campo>
 
+      {errores.general && <div className="alert alert-danger py-2">{errores.general}</div>}
       <button type="submit" className="btn btn-primary">
         {textoBoton}
       </button>

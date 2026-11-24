@@ -30,7 +30,7 @@ export default function UsuarioForm({
     setErrorGeneral('');
   };
 
-  const enviar = (e) => {
+  const enviar = async (e) => {
     e.preventDefault();
     const er = {};
     if (!form.nombre.trim()) er.nombre = 'El nombre es obligatorio.';
@@ -44,13 +44,17 @@ export default function UsuarioForm({
       setErrores(er);
       return;
     }
-    const r = onSubmit({
-      ...form,
-      nombre: form.nombre.trim(),
-      apellido: form.apellido.trim(),
-      email: form.email.trim()
-    });
-    if (r && !r.ok) setErrorGeneral(r.error);
+    try {
+      const r = await onSubmit({
+        ...form,
+        nombre: form.nombre.trim(),
+        apellido: form.apellido.trim(),
+        email: form.email.trim()
+      });
+      if (r && !r.ok) setErrorGeneral(r.error);
+    } catch (error) {
+      setErrorGeneral(error.message || 'No se pudo guardar el usuario.');
+    }
   };
 
   return (

@@ -9,11 +9,11 @@ const AdminCategorias = () => {
     const [error, setError] = useState('');
     const productos = getProductos();
 
-    const eliminar = (c) => {
+    const eliminar = async (c) => {
         if (!window.confirm(`¿Eliminar la categoría "${c.nombre}"?`)) return;
-        const r = eliminarCategoria(c.id);
+        const r = await eliminarCategoria(c.id);
         setError(r.ok ? '' : r.error);
-        setCategorias(getCategorias());
+        if (r.ok) setCategorias(getCategorias());
     };
 
     return (

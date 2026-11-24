@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Navbar, Nav, Container } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import Button from '../atoms/Button';
+import { limpiarCredenciales } from '../../services/api';
 import "../../styles/organisms/navbar.css";
 import "../../styles/organisms/anuncios-bar.css";
 
@@ -18,6 +19,7 @@ function NavBar({ totalItemsCount = 0 }) {
   });
 
   const cerrarSesion = () => {
+    limpiarCredenciales();
     localStorage.removeItem('user');
     setUser(null);
     navigate('/');

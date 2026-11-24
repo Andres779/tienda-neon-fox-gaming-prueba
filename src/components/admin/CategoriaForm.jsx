@@ -14,14 +14,18 @@ export default function CategoriaForm({ inicial = {}, onSubmit, textoBoton = 'Gu
     setErrorGeneral('');
   };
 
-  const enviar = (e) => {
+  const enviar = async (e) => {
     e.preventDefault();
     if (!form.nombre.trim()) {
       setErrorNombre('El nombre es obligatorio.');
       return;
     }
-    const r = onSubmit(form);
-    if (r && !r.ok) setErrorGeneral(r.error);
+    try {
+      const r = await onSubmit(form);
+      if (r && !r.ok) setErrorGeneral(r.error);
+    } catch (error) {
+      setErrorGeneral(error.message || 'No se pudo guardar la categoría.');
+    }
   };
 
   return (

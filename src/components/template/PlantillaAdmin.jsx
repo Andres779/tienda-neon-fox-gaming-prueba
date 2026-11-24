@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import '../../styles/admin_style.css';
+import { limpiarCredenciales } from '../../services/api';
 
 const PlantillaAdmin = ({ children }) => {
     const navigate = useNavigate();
@@ -14,6 +15,7 @@ const PlantillaAdmin = ({ children }) => {
     }
 
     const cerrarSesion = () => {
+        limpiarCredenciales();
         localStorage.removeItem('user');
         navigate('/login', { replace: true });
     };

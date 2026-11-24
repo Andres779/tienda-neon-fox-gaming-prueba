@@ -7,9 +7,9 @@ import { getOrdenes, cambiarEstadoOrden, clp, ESTADOS_ORDEN } from '../../servic
 const AdminOrdenes = () => {
     const [ordenes, setOrdenes] = useState(getOrdenes);
 
-    const cambiarEstado = (codigo, estado) => {
-        cambiarEstadoOrden(codigo, estado);
-        setOrdenes(getOrdenes());
+    const cambiarEstado = async (codigo, estado) => {
+        const resultado = await cambiarEstadoOrden(codigo, estado);
+        if (resultado.ok) setOrdenes(getOrdenes());
     };
 
     return (

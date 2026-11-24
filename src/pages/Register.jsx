@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import '../styles/pages/login-register.css';
+import { registrar } from '../services/api';
 
 const validarRutChileno = (rut) => {
   if (!rut || typeof rut !== 'string') return false;
@@ -55,7 +56,7 @@ export default function Register() {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const nuevosErrores = {};
 
@@ -92,40 +93,26 @@ export default function Register() {
       return;
     }
 
-    try {
-      let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
-      const existe = usuarios.some(
-        (u) => u.email && u.email.toLowerCase() === formData.email.trim().toLowerCase()
-      );
-
-      if (existe) {
-        setErrors((prev) => ({
-          ...prev,
-          email: 'El correo electrónico ya se encuentra registrado.'
-        }));
-        return;
-      }
-
-      const nuevoUsuario = {
-        nombre: formData.nombre.trim(),
-        apellido: formData.apellido.trim(),
-        rut: formData.rut.trim(),
-        email: formData.email.trim(),
-        password: formData.password,
-        telefono: formData.telefono.trim(),
-        region: formData.region,
-        comuna: formData.comuna,
-        role: 'Cliente'
-      };
-
-      usuarios.push(nuevoUsuario);
-      localStorage.setItem('usuarios', JSON.stringify(usuarios));
-
-      // Redirigir a login para que pueda ingresar
-      navigate('/login');
-    } catch (err) {
-      console.error(err);
-    }
+  try {
+    await registrar({
+      nombre: formData.nombre.trim(),
+      apellido: formData.apellido.trim(),
+      rut: formData.rut.trim(),
+      email: formData.email.trim(),
+      password: formData.password,
+      telefono: formData.telefono.trim(),
+      region: formData.region,
+      comuna: formData.comuna
+    });
+    navigate('/login');
+  } catch (error) {
+    setErrors((prev) => ({
+      ...prev,
+      email: error.message.toLowerCase().includes('registr')
+        ? 'El correo electrónico ya se encuentra registrado.'
+        : error.message || 'No se pudo completar el registro.'
+    }));
+  }
   };
 
   return (
